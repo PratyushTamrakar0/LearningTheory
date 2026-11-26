@@ -12,7 +12,7 @@ learning stuffs about hacking from hacksplaining.com. Thought there would be pra
 ## 1. SQL Injection
 SQL injection is an injection attack in which an attacker submits crafted input that an application pastes into a database query, changing what the query does. It happens when SQL statements are built by concatenating strings with untrusted input. Attackers use it to bypass logins, read or alter data, and delete entire tables.
 
-SQL Injection: Risks & Protection
+
 1. Risks
 
     Data theft: Stealing sensitive information (credit cards, personal details).
@@ -77,7 +77,7 @@ D. Sanitizing Inputs
 
     Validate and sanitize inputs as an additional security layer.
 
-## 2. Cross-Site Scripting
+## 2. Cross-Site Scripting(XSS)
 Cross-site scripting (XSS) is an injection attack in which an attacker gets malicious JavaScript to run in other users' browsers. In stored XSS the script is saved on your site, for instance in a comment, and runs for everyone who views it. Attackers use it to steal session cookies, capture keystrokes and impersonate users.
 
 1. Risks
@@ -144,3 +144,206 @@ D. Sanitize HTML
 
     Never trust user-generated content.
 
+## 3. DOM-based XSS
+
+DOM-based XSS is a cross-site scripting (XSS) attack, a type of injection attack, that takes place entirely in the browser. Client-side JavaScript reads attacker-controlled data, often from the URI fragment, and writes it into the page without escaping, so the attacker's script runs. Because the payload may never be sent to the server, server-side defenses cannot detect it.
+
+Risks
+
+    Data theft: Stealing sensitive information from users, such as personal details and login credentials.
+
+    Account compromise: Gaining unauthorized access to user accounts.
+
+    Malicious script execution: Executing harmful JavaScript in users' browsers.
+
+    Session hijacking: Stealing session information to impersonate legitimate users.
+
+    Website manipulation: Modifying webpage content or redirecting users to malicious websites.
+
+    Server-side detection difficulty: DOM-based XSS vulnerabilities are difficult to detect from the server side because they occur in the browser.
+
+2. Protection
+A. Use JavaScript Frameworks
+
+    Use frameworks such as Angular and React.
+
+    Use templates to avoid creating HTML dynamically.
+
+    Reduce unsafe DOM manipulation.
+
+    Follow secure coding practices.
+
+B. Audit Your Code Carefully
+
+    Regularly review JavaScript code for vulnerabilities.
+
+    Check references to window.location.hash.
+
+    Establish coding standards for handling URI fragments.
+
+    Centralize URI fragment handling in a core library.
+
+C. Use Safe DOM Methods
+
+    Avoid unsafe methods such as:
+
+        innerHTML
+
+        outerHTML
+
+        document.write()
+
+    Use textContent to insert text safely.
+
+    In jQuery, prefer .text() instead of .html() when handling untrusted input.
+
+D. Parse JSON Carefully
+
+    Never use eval() to convert JSON into JavaScript objects.
+
+    Use JSON.parse() to safely parse JSON data.
+
+    Avoid executing untrusted input as JavaScript code.
+
+E. Use Security Testing Tools
+
+    Use Burp Suite to detect DOM-based XSS vulnerabilities.
+
+    Perform regular security testing.
+
+    Identify and fix unsafe JavaScript operations.
+
+F. Avoid URI Fragments When Possible
+
+    Avoid using URI fragments if they are not necessary.
+
+    Check JavaScript code for references to window.location.hash.
+
+    Use unit tests to detect unwanted references.
+
+    Handle URI fragments safely whenever they are required.
+
+G. Implement Content Security Policy (CSP)
+
+    Use CSP to control which sources can load and execute JavaScript.
+
+    Allow scripts only from trusted sources.
+
+    Block inline JavaScript to reduce XSS risks.
+
+    Configure CSP through HTTP response headers or meta tags.
+
+H. Use CSP Report-Only Mode
+
+    Monitor CSP violations before enforcing security policies.
+
+    Configure reporting endpoints to receive violation reports.
+
+    Identify and fix unsafe scripts before applying strict CSP rules.
+
+3. Key Takeaway
+
+    Use JavaScript frameworks such as Angular and React.
+
+    Avoid unsafe DOM manipulation methods.
+
+    Use textContent instead of innerHTML.
+
+    Always use JSON.parse() instead of eval().
+
+    Avoid unnecessary URI fragments.
+
+    Regularly audit and test JavaScript code.
+
+    Implement Content Security Policy (CSP) for additional protection.
+
+Remember: Always treat user-controlled input as untrusted and use safe DOM methods to prevent DOM-based XSS attacks.
+
+## 4. Cross-Site Request Forgery(CSRF)
+
+Cross-site request forgery (CSRF) is a request forgery attack in which a malicious website, email or link causes a victim's browser to send a request to a site where the victim is logged in. If the browser attaches the session cookie, the site treats the request as genuine and performs the attacker's chosen action.
+
+
+1. Risks
+
+    Data theft: Stealing confidential and sensitive user information.
+
+    Unauthorized actions: Tricking users into performing actions without their knowledge or permission.
+
+    Worm spreading: Spreading malicious code through social media platforms.
+
+    Malware installation: Tricking users into installing malware on mobile devices.
+
+    Account misuse: Performing actions using a victim's authenticated session.
+
+    Website compromise: Exploiting forged requests to modify or delete data.
+
+2. Protection
+
+A. Keep GET Requests Side-Effect Free
+
+    Use GET requests only to retrieve information.
+
+    Do not use GET requests to update or delete data.
+
+    Use POST, PUT, or DELETE for actions that change data.
+
+B. Use Anti-Forgery Tokens
+
+    Generate a unique and secret token for each user session or request.
+
+    Include tokens in HTML forms and AJAX requests.
+
+    Validate tokens on the server.
+
+    Reject requests with missing or invalid tokens.
+
+C. Check Where Requests Come From
+
+    Use Sec-Fetch-Site and Origin HTTP headers.
+
+    Allow trusted same-origin requests.
+
+    Reject suspicious cross-site requests that change data.
+
+    Use HTTPS and HSTS for secure communication.
+
+D. Use SameSite Cookie Attribute
+
+    Set cookies with SameSite=Strict or SameSite=Lax.
+
+    Strict prevents cookies from being sent with cross-site requests.
+
+    Lax provides better usability while offering CSRF protection.
+
+    Disable unsafe GET-based method overrides.
+
+E. Use Additional Authentication
+
+    Require users to re-enter their passwords for sensitive actions.
+
+    Use additional authentication before important operations.
+
+    Confirm user identity before password changes or other critical actions.
+
+F. Use Security Frameworks
+
+    Use modern frameworks that provide built-in CSRF protection.
+
+    Configure security features properly.
+
+    Keep frameworks updated.
+
+3. Key Takeaway
+
+    Keep GET requests side-effect free.
+
+    Always use anti-forgery tokens for sensitive requests.
+
+    Verify request origins using HTTP headers.
+
+    Set cookies with the SameSite attribute.
+
+    Require additional authentication for sensitive actions.
+
+    Use modern frameworks with built-in CSRF protection.
