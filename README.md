@@ -503,4 +503,245 @@ Key Takeaway
 
     Implement a proper logout function.
 
-    
+## 7. User Enumeration
+
+User enumeration is a reconnaissance attack in which an attacker probes an application to discover which usernames or email addresses have accounts. It works when login, signup or password reset pages respond differently for accounts that exist, in their messages or their timing. The harvested usernames are then used for password guessing and phishing.
+
+Risks
+
+    Brute-force attacks: Attackers can identify valid usernames and repeatedly attempt different passwords to gain access to user accounts.
+
+    Account compromise: When username enumeration is combined with weak passwords or brute-force attacks, attackers may gain unauthorized access to accounts.
+
+    Targeted attacks: Attackers can use discovered usernames or email addresses to conduct phishing and other targeted attacks.
+
+    Privacy exposure: Revealing valid usernames can expose information about registered users and reduce their privacy.
+
+Protection
+A. Make Login Failures Indistinguishable
+
+    Display a generic error message, such as "No such username or password," whenever login fails.
+
+    Do not reveal whether the username or password is incorrect.
+
+    Ensure HTTP responses are the same for both invalid usernames and incorrect passwords.
+
+    Make response times similar so attackers cannot identify valid usernames through timing differences.
+
+Supporting detail: Using identical error messages, HTTP responses, and response times prevents attackers from discovering valid usernames through the login process.
+B. Don't Reveal Usernames During Password Resets
+
+    Ensure the forgotten-password page does not reveal whether a username exists.
+
+    Ask users to enter their registered email address.
+
+    If the account exists, send an email containing a password-reset link.
+
+    Display the same confirmation message whether the email address is registered or not.
+
+Supporting detail: This prevents attackers from using the password-reset feature to identify registered users.
+C. Don't Reveal Usernames During Registration
+
+    Avoid displaying messages such as "Username already taken."
+
+    If usernames are email addresses, provide a password-reset option when someone attempts to register with an existing email address.
+
+    If usernames are not email addresses, protect the registration page with CAPTCHA.
+
+    Ensure registration responses do not expose existing account information.
+
+Supporting detail: These measures prevent attackers from using the registration process to discover valid usernames.
+D. Hide Profile Pages from Anonymous Users
+
+    Allow profile pages to be viewed only by authenticated (logged-in) users.
+
+    Prevent anonymous visitors from accessing user profile information.
+
+    Ensure that hidden profiles and non-existent profiles produce indistinguishable responses.
+
+Supporting detail: Restricting profile access prevents anonymous attackers from discovering valid usernames through publicly accessible profile pages.
+Key Takeaway
+
+    Never reveal whether a username or account exists through login error messages.
+
+    Use generic error messages and consistent HTTP responses and response times.
+
+    Do not expose usernames through password-reset or registration processes.
+
+    Protect profile pages from anonymous users.
+
+    Use CAPTCHA to make automated username discovery more difficult.
+
+## 8. Open Redirects
+
+An open redirect is a redirection vulnerability in which an application forwards users to a URL taken from untrusted input, such as a query string parameter, without validating it. Attackers use it in phishing attacks, crafting links that start on your trusted domain but deliver the victim to a malicious site that steals credentials or installs malware.
+
+Risks
+
+    Phishing attacks: Attackers can use open redirects to send users from a trusted website to a malicious website, making phishing links appear legitimate.
+
+    Malware distribution: Users may be redirected to malicious websites where they are tricked into downloading malware or harmful files.
+
+    Website reputation damage: Attackers can misuse a trusted website's domain to make malicious links appear safe, damaging the website's reputation.
+
+    User deception: Users may trust a link because it contains a familiar website address, but they may unknowingly end up on an attacker's website.
+
+    Email security bypass: Spammers and attackers can exploit open redirects to bypass email spam filters and make malicious links less likely to be detected.
+
+Protection
+A. Disallow Offsite Redirects
+
+    Prevent redirects to external domains unless they are specifically required.
+
+    Check the URL before passing it to the redirect function.
+
+    Allow only relative URLs that begin with a single / character.
+
+    Reject URLs beginning with // because browsers interpret them as absolute URLs pointing to external domains.
+
+    If external redirects are necessary, maintain a whitelist of trusted domains.
+
+Supporting detail: Restricting redirects to internal website URLs prevents attackers from using your website as a gateway to malicious external websites.
+B. Check the Referrer When Doing Redirects
+
+    Allow redirects triggered by pages belonging to your own website.
+
+    Check the HTTP Referer header before performing redirects.
+
+    Ensure the referrer matches your website's domain.
+
+    Treat redirect requests originating from external websites with suspicion.
+
+    Use referrer checking as an additional layer of security, not as the only protection.
+
+Supporting detail: Checking the referrer helps identify redirect requests initiated from external websites and reduces the possibility of attackers abusing redirect functionality.
+Key Takeaway
+
+    Never allow unrestricted redirects to external websites.
+
+    Validate redirect URLs before processing them.
+
+    Allow only safe relative URLs beginning with a single /.
+
+    Reject URLs beginning with //.
+
+    Use a whitelist when external redirects are required.
+
+    Check the HTTP Referer header as an additional security measure.
+
+## 9. Remote Code Execution
+
+Remote code execution (RCE) is a code injection attack in which an attacker runs code of their choosing on a server from across the network. On a web server it often happens when untrusted input from an HTTP request is evaluated as code. It gives the attacker control of the process, and often the whole system
+
+Risks
+
+    File deletion: Attackers can execute malicious code on the server to delete important files and damage the application.
+
+    Sensitive data theft: Attackers can access and steal confidential information, including user details, passwords, and other sensitive data.
+
+    Malware installation: Attackers can install malicious software on the server to compromise its security.
+
+    Unauthorized access: Attackers can execute commands and access server resources without permission.
+
+    Server compromise: Attackers can perform malicious operations on the server, potentially affecting the entire website or application.
+
+Protection
+A. Only Pass Trusted Strings to Code Execution APIs
+
+    Never pass untrusted user input directly to code execution functions or APIs.
+
+    Ensure strings passed to code execution APIs come from trusted sources.
+
+    Validate user input against an allow-list of permitted commands or scripts.
+
+    Reject any input that does not match the approved list.
+
+    Avoid dynamic code execution whenever it is not necessary.
+
+Supporting detail: Many programming languages, such as Java, Python, Ruby, Node.js, and C#, support dynamic code execution. If an attacker controls the input passed to these functions, they may execute arbitrary code on the server. Allow-list validation ensures that only approved scripts can be executed.
+B. Execute Domain-Specific Languages (DSLs) in a Sandbox
+
+    Use a sandbox environment when executing Domain-Specific Language (DSL) statements.
+
+    Restrict the permissions available to executed code.
+
+    Limit access to sensitive resources, such as files and networks.
+
+    Define the grammar of the DSL to control which commands and functions users can execute.
+
+    Use a parser to validate and evaluate DSL statements safely.
+
+    Prevent DSL scripts from accessing or modifying resources outside their permitted environment.
+
+Supporting detail: A sandbox provides a restricted environment where user-provided scripts can execute without having full access to the server. For example, if users only need to perform mathematical calculations, they should not have access to server files or network resources.
+Key Takeaway
+
+    Never execute untrusted user input directly as code.
+
+    Only pass trusted strings to code execution APIs.
+
+    Validate commands and scripts using an allow-list.
+
+    Avoid dynamic code execution whenever possible.
+
+    Execute user-provided DSL statements inside a restricted sandbox.
+
+    Limit file system, network, and other sensitive resource permissions.
+
+## 10. XML External Entities
+
+Unsecured XML parsers can permit an attacker to probe your file system for sensitive information. If your site accepts XML in any fashion, you need to ensure your parser is correctly configured.
+
+Risks
+
+    Sensitive file theft: Attackers can exploit XML External Entity (XXE) vulnerabilities to read arbitrary files from the server's file system.
+
+    Server information disclosure: Attackers may access confidential configuration files, system information, and other sensitive data.
+
+    Server compromise: Access to the server's file system can provide attackers with an initial step toward compromising the entire system.
+
+    XML Bomb attacks: Attackers can exploit XML parsing features to consume excessive server resources, potentially causing the application to slow down or become unavailable.
+
+    Undetected attacks: Without proper monitoring or intrusion detection, organizations may not realize that attackers are accessing their server files until significant damage has occurred.
+
+Protection
+A. Disable Parsing of Inline DTDs
+
+    Disable inline Document Type Definitions (DTDs) in XML parser configurations.
+
+    Ensure XML external entity processing is disabled.
+
+    Check the security settings of XML parsing libraries because some libraries enable these features by default.
+
+    Follow the recommended secure configuration provided by the XML parser's documentation.
+
+    Use secure XML parsing settings to protect against both XXE and XML Bomb attacks.
+
+Supporting detail: Inline DTDs can define external entities that reference files or resources outside the XML document. Disabling DTD processing prevents attackers from exploiting these features to access sensitive server files.
+B. Limit the Permissions of Your Web Server Process
+
+    Run web server processes with only the permissions necessary to perform their tasks.
+
+    Follow the Principle of Least Privilege.
+
+    Restrict access to sensitive directories and files in the server's file system.
+
+    Prevent the web server from accessing unnecessary system resources.
+
+    Consider using a chroot jail in Unix-based systems to restrict the server process to a specific file-system directory.
+
+Supporting detail: Limiting server permissions reduces the damage an attacker can cause even if the web server is successfully compromised. This security approach is known as Defense in Depth.
+Key Takeaway
+
+    Disable inline DTD parsing in XML parsers.
+
+    Disable XML external entity processing.
+
+    Configure XML parsing libraries securely.
+
+    Follow the Principle of Least Privilege.
+
+    Restrict web server access to sensitive files and directories.
+
+    Use additional isolation techniques, such as chroot jail, where appropriate.
+
